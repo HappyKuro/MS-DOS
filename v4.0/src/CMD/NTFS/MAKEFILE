@@ -1,0 +1,27 @@
+#************************** makefile for cmd\ntfs **************************
+
+msg	=..\..\messages
+dos	=..\..\dos
+inc	=..\..\inc
+hinc	=..\..\h
+cdex	=..\mscdex
+
+# no stack checks: INT 2Fh has a stack of its own
+extcsw	=-Gs
+
+#
+#######################	dependencies begin here. #########################
+#
+
+all: ntfs.exe
+
+ntfs.obj:	ntfs.c $(cdex)\redir.h makefile
+
+redir.obj:	$(cdex)\redir.c $(cdex)\redir.h makefile
+		cl -c $(cflags) -I$(cdex) -Foredir.obj $(cdex)\redir.c
+
+redira.obj:	$(cdex)\redir.asm makefile
+		masm -Mx -t $(cdex)\redir.asm,redira.obj;
+
+ntfs.exe:	ntfs.obj redir.obj redira.obj makefile
+		link ntfs+redir+redira,ntfs,ntfs;

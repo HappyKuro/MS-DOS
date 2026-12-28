@@ -1,0 +1,25 @@
+#************************** makefile for cmd\mscdex **************************
+
+msg	=..\..\messages
+dos	=..\..\dos
+inc	=..\..\inc
+hinc	=..\..\h
+
+# no stack checks: INT 2Fh has a stack of its own
+extcsw	=-Gs
+
+#
+#######################	dependencies begin here. #########################
+#
+
+all: mscdex.exe
+
+mscdex.obj:	mscdex.c redir.h makefile
+
+redir.obj:	redir.c redir.h makefile
+
+redira.obj:	redir.asm makefile
+		masm -Mx -t redir.asm,redira.obj;
+
+mscdex.exe:	mscdex.obj redir.obj redira.obj makefile
+		link mscdex+redir+redira,mscdex,mscdex;

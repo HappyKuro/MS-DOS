@@ -511,6 +511,17 @@ scroll:
         jmp     torom                           ; GHG
 
 myscroll:
+        test    [Hdwr_Flag], CGA_ACTIVE + MONO_ACTIVE ; ANSIINIT found no screen memory?
+        jnz     memscroll               ; (computers with UEFI have none)
+        mov     ax,0601h                ; then the BIOS has to do it
+        mov     bh,[attr]
+        xor     cx,cx
+        mov     dh,byte ptr [REQ_TXT_LENGTH]
+        dec     dh
+        mov     dl,[maxcol]
+        int     10h
+        ret
+memscroll:
         mov     bh,[attr]
         mov     bl,' '
         MOV     AL,[MAXCOL]                     ; WGR                                    ;AN000;

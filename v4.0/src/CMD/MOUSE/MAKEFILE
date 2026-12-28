@@ -1,0 +1,15 @@
+#************************** makefile for cmd\mouse **************************
+
+#
+#######################	dependencies begin here. #########################
+#
+
+all: mouse.com
+
+mouse.obj:	mouse.asm makefile
+		masm -Mx -t mouse.asm,mouse.obj;
+
+mouse.com:	mouse.obj
+		link mouse,mouse;
+		exe2bin mouse mouse.com
+		del mouse.exe

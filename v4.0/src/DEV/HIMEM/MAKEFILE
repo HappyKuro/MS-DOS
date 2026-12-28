@@ -1,0 +1,15 @@
+#************************** makefile for dev\himem **************************
+
+#
+#######################	dependencies begin here. #########################
+#
+
+all: himem.sys
+
+himem.obj:	himem.asm makefile
+		masm -Mx -t himem.asm,himem.obj;
+
+himem.sys:	himem.obj
+		link himem,himem;
+		exe2bin himem himem.sys
+		del himem.exe

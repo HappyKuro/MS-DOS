@@ -1,0 +1,75 @@
+MS-DOS 4.00 on computers with UEFI
+==================================
+
+New computers start with UEFI firmware and have no BIOS, which MS-DOS cannot do
+without. BOOTX64.EFI stands in between. The firmware starts it like any other
+operating system loader; it starts MS-DOS in real mode, directly on the processor.
+Whenever DOS or a program calls a BIOS interrupt, the loader switches to 64-bit
+mode, lets the computer's firmware do the work, and goes back. So every disk,
+keyboard, mouse and CD-ROM drive that the firmware can use works in DOS, USB
+included.
+
+
+Starting it
+-----------
+Turn off Secure Boot; the loader is not signed. Then either:
+
+ 1. Use a disk or USB stick with an active MS-DOS partition, and put the loader on
+    that partition as \EFI\BOOT\BOOTX64.EFI. DOS sees this disk as C:. The same
+    disk still starts on computers with a BIOS.
+
+ 2. Put \EFI\BOOT\BOOTX64.EFI and \MSDOS.IMG on any FAT-formatted USB stick.
+    MSDOS.IMG is an image of a DOS diskette (drive A:) or hard disk (C:). Changes
+    are saved in that file.
+
+ 3. To install MS-DOS, put \EFI\BOOT\BOOTX64.EFI and \SETUP.IMG, the image of the
+    Setup disk, on a FAT-formatted stick or disk. Setup runs from drive A: and
+    installs on C:, a hard disk that is empty or already has an MS-DOS partition.
+    If there are several, the loader asks. It does not offer any other disk.
+
+The loader takes SETUP.IMG first, then MSDOS.IMG, then the disk itself. DOS sees
+no other disk in the computer. The drivers CDROM.SYS and NTFS.EXE can read the
+others; there is no call to write to them.
+
+
+What is different from a PC with a BIOS
+---------------------------------------
+  - Text only, 80 x 25 or 40 x 25. The loader draws it in the font from EGA.CPI.
+  - Most of these computers have no screen memory at B800:0. Programs that write
+    there directly, instead of using DOS or INT 10h, show nothing.
+  - EMM386 cannot be used, and no other program that runs DOS in virtual 8086 mode.
+  - KEYB has no effect; the keyboard layout is the firmware's.
+  - There are no diskette drives, serial ports or printers.
+  - The mouse (MOUSE.COM) and CD-ROM drives (CDROM.SYS) work if the firmware has
+    drivers for them. Many have none for the mouse. Music CDs don't play.
+  - 64-bit programs work: see CMD\DOS64\DOS64.TXT.
+
+
+Calls for drivers
+-----------------
+  INT 15h, AX=EF00h   is this loader here? Then BX = "UE", CX = "FI"
+  INT 15h, AX=EF01h   BX = "UE", CL = number of CD-ROM drives, CH = of hard disks
+  INT 15h, AX=EF02h   looks at the mouse now, not only 18 times a second
+  INT 15h, AH=C2h     the mouse, as on a PS/2
+  INT 13h, AH=41h, 42h, 48h   read by sector number: hard disks from 80h on, with
+                      sectors of 512 bytes; CD-ROM drives from E0h on, with 2048.
+                      For these, bit 0 of the flags of 48h says that there is
+                      another disc than last time.
+
+
+Files
+-----
+UBIOS.ASM      the BIOS interrupts as DOS sees them, 16-bit, for MASM 5.10
+BOOTX64.C      the 64-bit side, which uses the firmware
+SWITCH64.ASM   switches between the two, for the 64-bit MASM (ML64)
+EFI.H          the parts of UEFI that are used here
+MAKEUEFI.PS1   runs on Windows. Makes BOOTX64.EFI with Microsoft's current CL, ML64
+               and LINK, from UBIOS.BIN and EGA.CPI of the normal DOS build.
+
+
+Tested with
+-----------
+Bochs 3.1 with two versions of the OVMF firmware. Not yet on a real computer.
+That firmware has no mouse driver, so the mouse was tested with a simulated one.
+Never run here: the code for firmware that itself uses the old 8259 interrupt
+controllers, and for 5-level page tables.

@@ -1,0 +1,16 @@
+#************************** makefile for uefi ***************************
+#
+# Makes ubios.bin, the 16-bit part of the UEFI loader. makeuefi.ps1 makes the
+# rest of the loader, on Windows, with Microsoft's 64-bit tools.
+
+dos	=..\dos
+inc	=..\inc
+
+all: ubios.bin
+
+ubios.obj: ubios.asm makefile
+
+ubios.bin: ubios.obj
+        link ubios;
+        exe2bin ubios.exe ubios.bin
+        del ubios.exe

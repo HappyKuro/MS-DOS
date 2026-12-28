@@ -10,6 +10,7 @@ copy .\cmd\comp\comp.com %1
 copy .\cmd\debug\debug.com %1
 copy .\cmd\diskcomp\diskcomp.com %1
 copy .\cmd\diskcopy\diskcopy.com %1
+copy .\cmd\dos64\dos64.exe %1
 copy .\cmd\edlin\edlin.com %1
 copy .\cmd\exe2bin\exe2bin.exe %1
 copy .\cmd\fastopen\fastopen.exe %1
@@ -59,4 +60,12 @@ copy .\dev\ramdrive\ramdrive.sys %1
 copy .\dev\driver\driver.sys %1
 copy .\dev\xma2ems\xma2ems.sys %1
 copy .\dev\xmaem\xmaem.sys %1
+copy .\dev\himem\himem.sys %1
+copy .\dev\cdrom\cdrom.sys %1
 copy .\memm\memm\emm386.sys %1
+copy .\uefi\ubios.bin %1
+copy .\cmd\mouse\mouse.com %1
+copy .\cmd\mscdex\mscdex.exe %1
+copy .\cmd\ntfs\ntfs.exe %1
+copy .\cmd\setup\setup.exe %1
+copy .\cmd\setup\readme.txt %1

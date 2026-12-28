@@ -1,0 +1,25 @@
+#************************** makefile for cmd\setup **************************
+
+msg	=..\..\messages
+dos	=..\..\dos
+inc	=..\..\inc
+hinc	=..\..\h
+
+# no stack checks: child_out runs on the stack of SETUPA.ASM
+extcsw	=-Gs
+
+#
+#######################	dependencies begin here. #########################
+#
+
+all: setup.exe
+
+setup.obj:	setup.c makefile
+
+setupa.obj:	setupa.asm makefile
+
+reboot.obj:	..\fdisk\reboot.asm makefile
+		masm -Mx -t ..\fdisk\reboot.asm,reboot.obj;
+
+setup.exe:	setup.obj setupa.obj reboot.obj makefile
+		link setup+setupa+reboot,setup,setup/ST:4096;

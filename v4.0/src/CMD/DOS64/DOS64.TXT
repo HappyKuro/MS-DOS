@@ -1,0 +1,68 @@
+DOS64 - 64-bit programs under MS-DOS 4.00
+=========================================
+
+MS-DOS itself stays a 16-bit system. DOS64 starts from the DOS prompt, switches
+the processor to 64-bit mode, loads a 64-bit program above 1 MB and runs it. When
+the program calls INT 21h, DOS64 goes back to real mode, lets MS-DOS do the work,
+and returns.
+
+    DOS64 HELLO64 text      runs HELLO64.EXE
+    HELLO64 text            the same: the program contains DOS64 as its DOS stub
+    DOS64                   shows how much memory 64-bit programs can use
+
+Needs a 64-bit processor (Intel 64 or AMD64) and extended memory. With HIMEM.SYS,
+DOS64 takes the free memory from it and gives it back at the end; that also works
+next to RAMDRIVE and SMARTDRV (HIMEM /INT15). Without HIMEM.SYS they must leave the
+memory at 1 MB alone; otherwise DOS64 says so and stops. It does not run together
+with EMM386.
+
+
+Files
+-----
+DOS64.ASM     16-bit half, for MASM 5.10
+CORE64.ASM    64-bit half, for the 64-bit MASM (ML64)
+CORE64.INC    CORE64.ASM as bytes. MAKE64.PS1 makes it; DOS64.ASM includes it.
+              So the normal DOS build does not need ML64.
+MAKE64.PS1    runs on Windows. Makes CORE64.INC and the 64-bit programs.
+HELLO64.ASM   sample program
+TEST64.ASM    checks DOS64 from the inside. Exit code = number of failures.
+
+
+Writing a program
+-----------------
+Any tool that makes x64 PE files will do, for example ML64 and LINK:
+
+    ml64 /c prog.asm
+    link /subsystem:native /entry:main /nodefaultlib /stub:DOS64.EXE prog.obj
+
+The program must not import DLLs, and it must be relocatable (no /FIXED). It runs
+in ring 0 with all memory mapped one to one, and interrupts on.
+
+At the entry point RCX points to the D64INFO structure (see DOS64.INC): command
+line, load address, memory size. The stack has the size given with LINK /STACK,
+but at least 64 KB. RET ends the program with the exit code in EAX; so does
+INT 21h, AH=4Ch.
+
+INT 21h works as in the MS-DOS documentation, with these differences:
+
+  - Pointers are 64-bit: RDX instead of DS:DX, RSI instead of DS:SI, RDI instead
+    of ES:DI.
+  - RAX returns AX with the rest 0. Other registers that DOS changes only lose
+    their lower half.
+  - 3Fh, 40h (read, write): RCX is a 64-bit count, and so is the result in RAX.
+  - 42h (seek): EDX is the 32-bit offset, and RAX returns the position.
+  - 48h, 49h, 4Ah (memory): RBX is a size in bytes, not paragraphs. 48h returns the
+    address in RAX; pass it to 49h and 4Ah in RDX. On error RBX has the largest
+    possible size.
+  - 1Ah, 2Fh (DTA): RDX, RBX.
+
+Available functions:
+    00-0B 0D 0E 19 1A 2A-2E 2F 30 33 36 39-43 44 (AL = 0, 1, 6, 7) 45-4A 4C-4F
+    51 54 56 57 (AL = 0, 1) 59 5B 5C 62 66-68
+All others return with carry set and RAX = 1.
+
+INT 10h (video) and INT 16h (keyboard) work for functions that use registers only.
+
+After Ctrl-C MS-DOS ends the program as usual. Disk errors do not show "Abort,
+Retry, Fail"; the call returns with carry set. If the program does something the
+processor does not allow, DOS64 shows the address, and DOS continues.

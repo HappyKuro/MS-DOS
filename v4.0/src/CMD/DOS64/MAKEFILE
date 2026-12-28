@@ -1,0 +1,21 @@
+#************************** makefile for cmd\... ***************************
+
+msg	=..\..\messages
+dos	=..\..\dos
+inc	=..\..\inc
+hinc	=..\..\h
+
+#
+#######################	dependencies begin here. #########################
+#
+# core64.inc is made from core64.asm on Windows, with a 64-bit MASM.
+# See make64.ps1.
+
+all: dos64.exe
+
+dos64.obj: dos64.asm            \
+           makefile             \
+           core64.inc
+
+dos64.exe: dos64.obj
+        link dos64;

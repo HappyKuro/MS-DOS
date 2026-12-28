@@ -57,14 +57,16 @@ include versiona.inc		;AN001; Version number for SYS.COM
 sec9	equ	522h		;;** 8/3/87 DCL
 
 BIOOFF		equ	700h
+LOADSTACK	equ	1024		; Stack for this loader. ROMs and other
+					; firmware newer than DOS 4.00 need more
+					; than the 128 bytes it used to have, or
+					; booting from a hard disk crashes.
 ;
 org	0h
 
 start:
 	jmp Save_Input_Values
 SYS_Version	dw	EXPECTED_VERSION ;AN001; From VERSIONA.INC file
-Mystacks	dw	64 dup (0)	;AN000; local stack
-MyStack_ptr	label	word
 
 ;local data
 Number_Of_Heads 	dw	0
@@ -304,8 +306,9 @@ Setup_Stack:
 	assume	ds:nothing, es:nothing, ss:nothing
 ;	 CLI				 ;Stop interrupts till stack ok
 	mov	ax,cs
+	sub	ax,LOADSTACK/16		;Free memory just below this loader.
 	MOV	SS,AX			;Set up the stack to the known area.
-	mov	sp, offset MyStack_Ptr
+	mov	sp,LOADSTACK
 ;	 MOV	 SP,7C00h - 50		 ;Leave room for stack frame
 ;	 MOV	 BP,7C00h - 50		 ;Point BP as stack index pointer
 ;	 STI

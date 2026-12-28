@@ -1,0 +1,15 @@
+#************************** makefile for dev\cdrom **************************
+
+#
+#######################	dependencies begin here. #########################
+#
+
+all: cdrom.sys
+
+cdrom.obj:	cdrom.asm makefile
+		masm -Mx -t cdrom.asm,cdrom.obj;
+
+cdrom.sys:	cdrom.obj
+		link cdrom,cdrom;
+		exe2bin cdrom cdrom.sys
+		del cdrom.exe
